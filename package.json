@@ -1,0 +1,18 @@
+{
+  "name": "juegodevteam",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "phaser": "^4.0.0",
+    "vite": "^8.0.10"
+  }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GatherTeam — Tu Oficina Virtual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Top HUD Bar -->
+    <header id="hud-bar">
+      <div id="hud-left">
+        <div id="hud-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="#6366f1"/>
+            <path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          GatherTeam
+        </div>
+        <div id="hud-room-badge">
+          <span class="hud-dot"></span>
+          <span id="hud-current-room">Lobby Principal</span>
+        </div>
+      </div>
+      <div id="hud-right">
+        <div class="hud-user-chip">
+          <div class="hud-avatar-dot"></div>
+          <span>Tú</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Game Canvas -->
+    <div id="game-container"></div>
+
+    <!-- Chat Panel -->
+    <div id="chat-overlay" class="chat-overlay hidden">
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <span class="chat-dot"></span>
+            <span id="chat-room-name">Sala de reuniones</span>
+          </div>
+          <button id="chat-close-btn" title="Cerrar chat (Esc)">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="chat-system-msg">Bienvenido a la sala 🎉</div>
+        </div>
+        <form id="chat-form" class="chat-input-row">
+          <input
+            id="chat-input"
+            class="chat-input"
+            type="text"
+            placeholder="Escribe un mensaje…"
+            autocomplete="off"
+            maxlength="200"
+          />
+          <button type="submit" class="chat-send-btn" id="chat-send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Controls hint -->
+    <div id="controls-hint">
+      <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Moverse &nbsp;·&nbsp; <kbd>X</kbd> Interactuar &nbsp;·&nbsp; <kbd>Esc</kbd> Cerrar chat
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/ui/chat.js"></script>
+  </body>
+</html>
