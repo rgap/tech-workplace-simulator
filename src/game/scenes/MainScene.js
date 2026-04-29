@@ -11,7 +11,12 @@ export class MainScene extends Scene {
   desks;
   interactionText;
   nameTag;
+  chatBubbleBg;
+  chatBubbleText;
+  chatBubbleEvent;
   chatOpen = false;
+  currentDesk = null;
+  promptVisibleUntil = 0;
   xKey;
   /** Timestamp of last collision log (to throttle console output) */
   _lastCollisionLog = 0;
@@ -40,41 +45,133 @@ export class MainScene extends Scene {
     this.physics.add.collider(this.player, this.walls,  this._onWallCollision,  null, this);
     this.physics.add.collider(this.player, this.desks,  this._onDeskCollision,  null, this);
 
-    // Separate overlap (with a larger sensor) for the chat proximity trigger
+    // Chat interaction key
     this.xKey = this.input.keyboard.addKey('X');
-    this.physics.add.overlap(this.player, this.desks, this._onDeskOverlap, null, this);
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
 
-    // Name tag
+    // ── HUD Elements (follow player) ────────────────
     this.nameTag = this.add.text(0, 0, 'Tú', {
       fontFamily: 'monospace',
       fontSize: '5px',
       color: '#ffffff',
       backgroundColor: '#5a50ee',
       padding: { x: 3, y: 1 },
+      resolution: 10
     }).setOrigin(0.5, 1).setDepth(80);
 
-    // Interaction hint
-    this.interactionText = this.add.text(0, 0, '[X] Chatear', {
+    // Chat bubble
+    this.chatBubbleBg = this.add.graphics().setDepth(89).setAlpha(0);
+    this.chatBubbleText = this.add.text(0, 0, '', {
+      fontFamily: 'monospace',
+      fontSize: '6px',
+      color: '#000000',
+      align: 'center',
+      wordWrap: { width: 80, useAdvancedWrap: true },
+      resolution: 10
+    }).setOrigin(0.5, 1).setDepth(90).setAlpha(0);
+
+    // Interaction hint (Classic style prompt)
+    this.interactionText = this.add.text(0, 0, '[/] para chatear', {
       fontFamily: 'monospace',
       fontSize: '5px',
       color: '#ffff00',
       backgroundColor: '#000000bb',
       padding: { x: 4, y: 2 },
-    }).setOrigin(0.5, 1).setDepth(90).setVisible(false);
+      resolution: 10
+    }).setOrigin(0.5, 1).setDepth(85).setVisible(false);
 
-    window.addEventListener('chat:closed', () => {
-      this.chatOpen = false;
-      this.player.setControlsEnabled(true);
+    // ── Global Events ───────────────────────────────
+    window.addEventListener('game:chatToggle', (e) => {
+      this.chatOpen = e.detail.open;
+      this.player.setControlsEnabled(!this.chatOpen);
+      if (this.chatOpen) {
+        // Disappear when chat opens, and don't come back until re-entering
+        this.promptVisibleUntil = 0;
+      }
+    });
+
+    window.addEventListener('game:chatMessage', (e) => {
+      this._showChatBubble(e.detail.text);
     });
   }
 
   update() {
     if (!this.chatOpen) this.player.update();
 
+    // Update floating UI positions
     this.nameTag.setPosition(this.player.x, this.player.y - 14);
-    this.interactionText.setVisible(false);
+    
+    // Proximity check for interaction prompt and Room Badge update
+    let nearDesk = null;
+    this.desks.getChildren().forEach(desk => {
+      if (!desk.body) return;
+      const rx = desk.body.x - 12;
+      const ry = desk.body.y - 12;
+      const rw = desk.body.width + 24;
+      const rh = desk.body.height + 24;
+      
+      if (
+        this.player.x >= rx && this.player.x <= rx + rw &&
+        this.player.y >= ry && this.player.y <= ry + rh
+      ) {
+        nearDesk = desk;
+      }
+    });
+
+    const badge = document.getElementById('hud-current-room');
+
+    // Handle entering/leaving desk zones
+    if (nearDesk !== this.currentDesk) {
+      this.currentDesk = nearDesk;
+      if (nearDesk) {
+        // Just entered a desk area, show prompt for 4 seconds
+        this.promptVisibleUntil = this.time.now + 4000;
+        if (badge) badge.textContent = nearDesk.getData('roomName') || 'Sala';
+      } else {
+        if (badge && !this.chatOpen) badge.textContent = 'Lobby Principal';
+      }
+    }
+
+    // Show prompt only if near desk, not chatting, timer is active, and NO chat bubble is visible
+    if (
+      nearDesk && 
+      !this.chatOpen && 
+      this.time.now < this.promptVisibleUntil && 
+      this.chatBubbleText.alpha === 0
+    ) {
+      this.interactionText.setPosition(this.player.x, this.player.y - 16);
+      this.interactionText.setVisible(true);
+    } else {
+      this.interactionText.setVisible(false);
+    }
+
+    // Chat bubble logic
+    if (this.chatBubbleText.alpha > 0) {
+      const bubbleY = this.player.y - 24;
+      this.chatBubbleText.setPosition(this.player.x, bubbleY);
+      
+      // Update background graphics to match text size and position
+      this.chatBubbleBg.clear();
+      this.chatBubbleBg.fillStyle(0xffffff, 0.9);
+      const bounds = this.chatBubbleText.getBounds();
+      // Add padding
+      const padX = 4;
+      const padY = 3;
+      this.chatBubbleBg.fillRoundedRect(
+        bounds.x - padX, 
+        bounds.y - padY, 
+        bounds.width + padX * 2, 
+        bounds.height + padY * 2, 
+        3
+      );
+      // Small triangle pointing to player
+      this.chatBubbleBg.fillTriangle(
+        this.player.x - 3, bounds.bottom + padY - 1,
+        this.player.x + 3, bounds.bottom + padY - 1,
+        this.player.x, bounds.bottom + padY + 3
+      );
+    }
   }
 
   // ── Floor ─────────────────────────────────────────
@@ -95,13 +192,6 @@ export class MainScene extends Scene {
       this.add.tileSprite(z.x + z.w / 2, z.y + z.h / 2, z.w, z.h, 'floor_carpet').setDepth(1);
     });
 
-    // Rugs in open areas
-    [
-      [13 * TILE, 12 * TILE],
-      [22 * TILE, 18 * TILE],
-    ].forEach(([x, y]) => {
-      this.add.image(x, y, 'rug').setDepth(1).setAlpha(0.75);
-    });
   }
 
   // ── Walls ─────────────────────────────────────────
@@ -191,7 +281,7 @@ export class MainScene extends Scene {
     this._chairs(37 * TILE, 31 * TILE);
 
     // Plants in corners
-    // depth 6 = above player (5) so player walks "behind" them
+    // depth 2 = below player (5), below walls (3), above floor (1)
     const plantSpots = [
       [2,2],[27,2],[2,21],[27,21],
       [30,2],[49,2],[30,21],[49,21],
@@ -203,7 +293,7 @@ export class MainScene extends Scene {
         tx * TILE + TILE / 2,
         ty * TILE + TILE / 2,
         'plant'
-      ).setDepth(6).setOrigin(0.5, 1);
+      ).setDepth(2).setOrigin(0.5, 1);
     });
 
     // Room labels
@@ -255,7 +345,8 @@ export class MainScene extends Scene {
       color: '#e0d8ff',
       backgroundColor: '#00000066',
       padding: { x: 4, y: 2 },
-    }).setOrigin(0.5, 0.5).setDepth(15).setAlpha(0.9);
+      resolution: 10
+    }).setOrigin(0.5, 0.5).setDepth(1).setAlpha(0.9);
   }
 
   // ── Collision Logging ────────────────────────────
@@ -276,25 +367,29 @@ export class MainScene extends Scene {
     }
   }
 
-  // ── Overlap callback ───────────────────────────────
-  _onDeskOverlap(player, desk) {
-    if (this.chatOpen) return;
-    this.interactionText.setPosition(player.x, player.y - 16);
-    this.interactionText.setVisible(true);
+  // ── Chat logic ─────────────────────────────────────────
 
-    if (Input.Keyboard.JustDown(this.xKey)) {
-      this._openChat(desk.getData('roomName') || 'Sala');
+  _showChatBubble(text) {
+    this.chatBubbleText.setText(text);
+    
+    // Fade in
+    this.tweens.killTweensOf([this.chatBubbleText, this.chatBubbleBg]);
+    this.chatBubbleText.setAlpha(1);
+    this.chatBubbleBg.setAlpha(1);
+
+    // Cancel previous fade out event
+    if (this.chatBubbleEvent) {
+      this.chatBubbleEvent.remove();
     }
-  }
 
-  _openChat(roomName) {
-    this.chatOpen = true;
-    this.player.setControlsEnabled(false);
-    this.player.setVelocity(0);
-
-    const badge = document.getElementById('hud-current-room');
-    if (badge) badge.textContent = roomName;
-
-    window.dispatchEvent(new CustomEvent('game:openChat', { detail: { roomName } }));
+    // Fade out after 5 seconds
+    this.chatBubbleEvent = this.time.delayedCall(5000, () => {
+      this.tweens.add({
+        targets: [this.chatBubbleText, this.chatBubbleBg],
+        alpha: 0,
+        duration: 300,
+        ease: 'Power2'
+      });
+    });
   }
 }

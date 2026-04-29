@@ -94,24 +94,21 @@ export class BootScene extends Scene {
     const g = this.add.graphics();
     const p = this._px.bind(null, g);
 
-    // Base plank A
-    p(0xc9914a,  0,0, 16, 8);
-    p(0xb87d36,  0,0, 16, 1); // top edge
-    p(0xd9a05a,  0,1,  7, 2); // highlight plank A
-    p(0xd9a05a,  9,1,  7, 2);
-    p(0xa06828,  0,7, 16, 1); // bottom edge
+    // Color base de bajo contraste, un poco más claro
+    p(0x3c344d,  0,0, 16,16);
 
-    // Base plank B (offset)
-    p(0xc08438,  0,8, 16, 8);
-    p(0xaa7030,  0,8, 16, 1); // top edge
-    p(0xd09040,  2,9,  5, 2); // highlight plank B
-    p(0xd09040, 10,9,  5, 2);
-    p(0x946020,  0,15, 16, 1); // bottom edge
+    // Líneas horizontales de las tablas (muy sutiles)
+    p(0x342c43,  0,7, 16, 1);
+    p(0x342c43,  0,15,16, 1);
 
-    // Vertical seams
-    p(0x905820,  7,0,  1,8);
-    p(0x905820,  0,8,  1,8);
-    p(0x905820, 13,8,  1,8);
+    // Uniones verticales de las tablas
+    p(0x342c43,  7,0,  1,7);
+    p(0x342c43,  0,8,  1,7);
+    p(0x342c43, 11,8,  1,7);
+
+    // Un ligero brillo casi imperceptible para dar textura
+    p(0x403852,  0,0, 16, 1);
+    p(0x403852,  0,8, 16, 1);
 
     g.generateTexture('floor_wood', 16, 16);
     g.destroy();
@@ -122,19 +119,18 @@ export class BootScene extends Scene {
     const g = this.add.graphics();
     const p = this._px.bind(null, g);
 
-    p(0x2e7d68,  0,0, 16,16);
-    p(0x3d9a80,  0,0,  8, 8);
-    p(0x3d9a80,  8,8,  8, 8);
-    p(0x23624e,  8,0,  8, 8);
-    p(0x23624e,  0,8,  8, 8);
-    // Subtle cross
-    p(0x48b090,  7,0,  2,16);
-    p(0x48b090,  0,7, 16, 2);
-    // Corners
-    p(0x5ac8a8,  0,0,  2, 2);
-    p(0x5ac8a8, 14,0,  2, 2);
-    p(0x5ac8a8,  0,14,  2, 2);
-    p(0x5ac8a8, 14,14,  2, 2);
+    // Color base más suave (teal/verde oscuro), ligeramente oscurecido
+    p(0x24594a,  0,0, 16,16);
+    
+    // Patrón de ajedrez muy sutil (poco contraste)
+    p(0x215244,  0,0,  8, 8);
+    p(0x215244,  8,8,  8, 8);
+    
+    // Pequeños detalles para simular textura de tela sin ser ruidoso
+    p(0x296655,  4,4,  2, 2);
+    p(0x296655, 12,12, 2, 2);
+    p(0x1f4c3f,  2,10, 2, 2);
+    p(0x1f4c3f, 10,2,  2, 2);
 
     g.generateTexture('floor_carpet', 16, 16);
     g.destroy();
