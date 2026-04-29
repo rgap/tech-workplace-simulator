@@ -95,20 +95,20 @@ export class BootScene extends Scene {
     const p = this._px.bind(null, g);
 
     // Color base de bajo contraste, un poco más claro
-    p(0x3c344d,  0,0, 16,16);
+    p(0x4a405c,  0,0, 16,16);
 
     // Líneas horizontales de las tablas (muy sutiles)
-    p(0x342c43,  0,7, 16, 1);
-    p(0x342c43,  0,15,16, 1);
+    p(0x403852,  0,7, 16, 1);
+    p(0x403852,  0,15,16, 1);
 
     // Uniones verticales de las tablas
-    p(0x342c43,  7,0,  1,7);
-    p(0x342c43,  0,8,  1,7);
-    p(0x342c43, 11,8,  1,7);
+    p(0x403852,  7,0,  1,7);
+    p(0x403852,  0,8,  1,7);
+    p(0x403852, 11,8,  1,7);
 
     // Un ligero brillo casi imperceptible para dar textura
-    p(0x403852,  0,0, 16, 1);
-    p(0x403852,  0,8, 16, 1);
+    p(0x4f4464,  0,0, 16, 1);
+    p(0x4f4464,  0,8, 16, 1);
 
     g.generateTexture('floor_wood', 16, 16);
     g.destroy();
